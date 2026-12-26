@@ -15,6 +15,7 @@ are effectively extensions, without having to build, sign and publish one.
    URL of the *raw* file).
 3. Enter the URL of the configuration in the *preferences* of the extension.
 4. Disable and enable the extension to load the new configuration.
+5. Click the extension icon to grant your scripts access to their websites.
 
 ## Configuration
 
@@ -65,23 +66,33 @@ Scripts run before any script of the website. They are not injected into iframes
 
 ### background
 
-Each entry is a user script and a list of the
-[API permissions](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/permissions#api_permissions)
-it needs. Use `[]` if it needs none.
+Each entry is a user script and a list of what it needs. Use `[]` if it needs
+nothing. The list can contain
 
-If permissions are missing, **click the extension icon** to grant them. The
-script starts afterwards. The number on the icon shows how many scripts are
-waiting. Firefox remembers granted permissions, so you only
-have to do this once.
+- [API permissions](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/permissions#api_permissions)
+  like `"bookmarks"`, if they are listed under `optional_permissions` in the
+  [manifest.json](manifest.json)
+- match patterns of websites it has to access, like `"https://example.com/*"`.
+  `webRequest`, for example, only sees requests to these websites.
 
-Only permissions listed under `optional_permissions` in the
-[manifest.json](manifest.json) can be granted this way.
+### Permissions
+
+extensionless has no access to any website until you grant it. `page` and
+`content` scripts need access to the websites in their pattern, `background`
+scripts need what is in their list.
+
+If something is missing, **click the extension icon** to grant it. The number on
+the icon shows how many scripts are waiting. Reload open websites afterwards.
+Firefox remembers what you granted, so you only have to do this once.
 
 ### Script URLs
 
 A user script can be hosted anywhere or be part of the configuration itself as a
 data URL like `data:,console.log('hello')`. In a data URL, write `#` as `%23` and
 `%` as `%25`.
+
+The server has to allow cross-origin requests (`Access-Control-Allow-Origin: *`),
+unless you granted access to it. GitHub raw URLs and gists do.
 
 The configuration URL can also be a data URL:
 
@@ -95,9 +106,11 @@ data:,{"page":{"<all_urls>":["data:,console.log('extensionless script injected i
 extension. They are not protected from each other, so a single bad script is
 enough.
 
-- **`background` scripts can do the most.** Each one can read and change every
-  website you visit and use all permissions you ever granted, even if its own
-  list is `[]`. The list only says what a script needs, it is not a limit.
+- **`background` scripts can do the most.** Each one can use everything you
+  ever granted to any script: all permissions, and reading and changing all of
+  those websites, even if its own list is `[]`. The list only says what a script
+  needs, it is not a limit. A single script for `<all_urls>` gives all
+  background scripts access to every website.
 - **`content` scripts are not harmless either.** They see everything on the
   websites they run on, including what you type. They can also change the
   configuration URL, and with it load their own background scripts at the next

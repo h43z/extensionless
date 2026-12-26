@@ -1,4 +1,4 @@
-const pending = []    // {script, permissions} background user scripts waiting for an icon click
+const pending = [] // {url, needs, start} user scripts waiting for an icon click
 
 async function main(){
   const {page = {}, content = {}, background = {}} = await loadConfig()
@@ -38,17 +38,14 @@ async function registerScripts(patterns, world){
       // their variables apart
       if(world === 'ISOLATED') code = `(() => {\n${code}\n})()`
 
-      try{
-        await browser.contentScripts.register({
+      await startWhenGranted(url, [pattern], () =>
+        browser.contentScripts.register({
           matches: [pattern],
           js: [{code}],
           runAt: 'document_start',
           world
         })
-      }catch(error){
-        // For example an invalid match pattern
-        console.error(`Could not register ${url} for "${pattern}"`, error)
-      }
+      )
     }
   }
 }
@@ -67,41 +64,53 @@ function fetchScript(url){
 }
 
 async function startBackgroundScripts(scripts){
-  for(const [url, permissions] of Object.entries(scripts)){
+  for(const [url, needs] of Object.entries(scripts)){
     const script = await fetchScript(url)
-    if(!script) continue
+    if(script) await startWhenGranted(url, needs, () => runBackgroundScript(script))
+  }
+}
 
-    try{
-      // Permissions persist, so after the first grant this is true on every start
-      if(await browser.permissions.contains({permissions})){
-        runBackgroundScript(script)
-      }else{
-        console.log('Click the extension icon to grant', permissions)
-        pending.push({script, permissions})
-      }
-    }catch(error){
-      // For example a misspelled permission
-      console.error(`Could not start ${url}`, error)
+// needs is a list of API permissions and match patterns of websites
+async function startWhenGranted(url, needs, start){
+  try{
+    // Permissions persist, so after the first grant this is true on every start
+    if(await browser.permissions.contains(toPermissions(needs))){
+      await start()
+    }else{
+      console.log(`Click the extension icon to grant ${needs} for ${url}`)
+      pending.push({url, needs, start})
     }
+  }catch(error){
+    // For example a misspelled permission or an invalid match pattern
+    console.error(`Could not start ${url} with ${needs}`, error)
+  }
+}
+
+// Firefox wants websites and API permissions separately
+function toPermissions(needs){
+  const isWebsite = need => /[:*<]/.test(need)
+  return {
+    origins: needs.filter(isWebsite),
+    permissions: needs.filter(need => !isWebsite(need))
   }
 }
 
 async function requestPermissions(){
   if(pending.length === 0) return
 
-  const permissions = [...new Set(pending.flatMap(({permissions}) => permissions))]
+  const needs = [...new Set(pending.flatMap(({needs}) => needs))]
 
   try{
     // Has to be called before any other await, firefox only allows
     // it as a direct response to a user action
-    if(!await browser.permissions.request({permissions})) return
+    if(!await browser.permissions.request(toPermissions(needs))) return
   }catch(error){
-    console.error('Could not request permissions', permissions, error)
+    console.error(`Could not request ${needs}`, error)
     return
   }
 
   // splice empties the list so that no script can run twice
-  for(const {script} of pending.splice(0)) runBackgroundScript(script)
+  for(const {url, needs, start} of pending.splice(0)) await startWhenGranted(url, needs, start)
   updateBadge()
 }
 
