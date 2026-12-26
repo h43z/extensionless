@@ -12,7 +12,7 @@ before you trust it.
 ## Getting started
 
 1. Install the extension from
-   [addons.mozilla.org](https://addons.mozilla.org/en-US/firefox/addon/tinyuserscriptmanager/).
+   [addons.mozilla.org](https://addons.mozilla.org/en-US/firefox/addon/extensionless/).
 2. Host your configuration somewhere, for example on gist.github.com (use the
    URL of the *raw* file).
 3. Enter the URL of the configuration in the *preferences* of the extension.
