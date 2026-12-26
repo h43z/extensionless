@@ -17,7 +17,7 @@ async function loadConfig(){
 
   if(!configUrl){
     // A harmless example, visible as a template in the preferences
-    configUrl = `data:,{"page":{"https://example.com/*":["data:,console.log('tiny user script manager works!')"]}}`
+    configUrl = `data:,{"page":{"https://example.com/*":["data:,console.log('extensionless works!')"]}}`
     await browser.storage.local.set({configUrl})
   }
 

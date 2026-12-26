@@ -1,4 +1,4 @@
-# tiny user script manager
+# extensionless
 
 Use Firefox's extension APIs without building an extension: just a script and a
 line of JSON.
@@ -91,7 +91,7 @@ data URL like `data:,console.log('hello')`. In a data URL, write `#` as `%23` an
 The configuration URL can also be a data URL:
 
 ```
-data:,{"page":{"<all_urls>":["data:,console.log('tiny user script injected into all sites!')"]}}
+data:,{"page":{"<all_urls>":["data:,console.log('extensionless script injected into all sites!')"]}}
 ```
 
 ## Good to know
@@ -109,5 +109,5 @@ data:,{"page":{"<all_urls>":["data:,console.log('tiny user script injected into 
   `content` scripts is in the console of the website.
 - **Why Manifest V2:** Background scripts are fetched from a URL and run with
   `eval`. Manifest V3 forbids that, and its replacement for user scripts, the
-  `userScripts` API, gives them no access to the extension APIs. V3 would leave
-  just another user script manager.
+  `userScripts` API, gives them no access to the extension APIs. With V3, the
+  `background` section would have to go, and scripts could only run on websites.

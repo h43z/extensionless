@@ -1,7 +1,7 @@
 {
-  "description": "just inject user scripts",
+  "description": "Use extension APIs without building an extension",
   "manifest_version": 2,
-  "name": "tiny user script manager",
+  "name": "extensionless",
   "version": "0.2.0",
   "background": {
     "scripts": ["background-script.js"]
