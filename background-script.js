@@ -31,8 +31,12 @@ async function loadConfig(){
 async function registerScripts(patterns, world){
   for(const [pattern, urls] of Object.entries(patterns)){
     for(const url of urls){
-      const code = await fetchScript(url)
+      let code = await fetchScript(url)
       if(!code) continue
+
+      // All content scripts of a page share one scope, the function keeps
+      // their variables apart
+      if(world === 'ISOLATED') code = `(() => {\n${code}\n})()`
 
       try{
         await browser.contentScripts.register({
