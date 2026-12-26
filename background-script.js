@@ -9,9 +9,12 @@ async function main(){
 
   // With the url filter the listener only runs if really necessary, though a
   // user script for ALL websites makes the filter effectively useless
-  browser.webNavigation.onCommitted.addListener(onCommitted, {
-    url: injections.map(({regex}) => ({urlMatches: regex.source}))
-  })
+  // Firefox throws on an empty filter, so skip it if there is nothing to inject
+  if(injections.length > 0){
+    browser.webNavigation.onCommitted.addListener(onCommitted, {
+      url: injections.map(({regex}) => ({urlMatches: regex.source}))
+    })
+  }
   browser.browserAction.onClicked.addListener(requestPermissions)
 
   await startBackgroundScripts(background)
