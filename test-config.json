@@ -1,0 +1,24 @@
+{
+    "page": {
+        "^https://github\\.com/": [
+            "data:,console.log('[TUSM page 1] first ü %23hash', 'extension API:', typeof browser)",
+            "http://127.0.0.1:8000/does-not-exist.js",
+            "data:,console.log('[TUSM page 2] second 😀', 'leftover script tags:', document.querySelectorAll('script[src^=\"data:text/javascript\"]').length)"
+        ],
+        "*.invalid-pattern.com": [
+            "data:,console.log('[TUSM] must never run')"
+        ]
+    },
+    "content": {
+        "^https://(github\\.com|example\\.com)/": [
+            "data:,console.log('[TUSM content] extension API:', typeof browser)"
+        ]
+    },
+    "background": {
+        "data:,console.log('[TUSM background] runs without permissions')": [],
+        "data:,let = = 'syntax error on purpose'": [],
+        "data:,console.log('[TUSM] must never run')": ["misspelled"],
+        "data:,console.log('[TUSM background] bookmarks:', (await browser.bookmarks.getRecent(3)).length)": ["bookmarks"],
+        "data:,console.log('[TUSM background] history:', (await browser.history.search({text: ''})).length)": ["history"]
+    }
+}

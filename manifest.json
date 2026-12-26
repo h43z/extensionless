@@ -11,6 +11,44 @@
     "page": "options.html"
   },
   "permissions": ["webNavigation", "storage", "<all_urls>"],
+  "optional_permissions": [
+    "<all_urls>",
+    "activeTab",
+    "bookmarks",
+    "browserSettings",
+    "browsingData",
+    "clipboardRead",
+    "clipboardWrite",
+    "cookies",
+    "declarativeNetRequestFeedback",
+    "devtools",
+    "downloads",
+    "downloads.open",
+    "find",
+    "geolocation",
+    "history",
+    "idle",
+    "management",
+    "menus.overrideContext",
+    "nativeMessaging",
+    "notifications",
+    "pkcs11",
+    "privacy",
+    "proxy",
+    "publicSuffix",
+    "scripting",
+    "search",
+    "sessions",
+    "tabHide",
+    "tabGroups",
+    "tabs",
+    "topSites",
+    "webRequest",
+    "webRequestAuthProvider",
+    "webRequestBlocking",
+    "webRequestFilterResponse",
+    "webRequestFilterResponse.serviceWorkerScript"
+  ],
   "browser_specific_settings": {
     "gecko": {
       "id": "tinyuserscripts@h43z",
@@ -18,5 +56,6 @@
         "required": ["none"]
       }
     }
-  }
+  },
+  "browser_action": {}
 }
