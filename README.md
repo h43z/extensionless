@@ -77,6 +77,10 @@ A list of user scripts. They run once, when the extension starts.
 
 ### permissions
 
+**Permissions are shared: what you grant for one script, you grant for all of
+them.** If you add `"history"` because one background script needs it, every other
+background script can read your history too.
+
 A list of
 
 - websites, as match patterns: for `page` and `content` scripts to run there, and
@@ -158,6 +162,3 @@ it.
   `eval`. Manifest V3 forbids that, and its replacement for user scripts, the
   `userScripts` API, gives them no access to the extension APIs. With V3, the
   `background` section would have to go, and scripts could only run on websites.
-- **Configurations from before 0.3.0** have to be changed: `page` and `content`
-  now list websites per script instead of scripts per website, `background` is a
-  plain list, and all permissions and websites go into `permissions`.
