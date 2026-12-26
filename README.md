@@ -1,13 +1,13 @@
 # extensionless
 
-Use Firefox's extension APIs without building an extension: just a script and a
-line of JSON.
+A tiny user script manager.
 
-Your JavaScript in any website, or in the background with access to Firefox's
-extension APIs.
+It runs your JavaScript on the websites you choose, or in the background with
+direct access to the extension APIs, for example to search your history,
+organize bookmarks or move tabs around.
 
-No UI. One JSON file at a URL says what runs where. ~4 KB of code, read it
-before you trust it.
+No UI. One JSON file at a URL says what runs where. Less than 150 lines of code,
+read it before you trust it.
 
 ## Getting started
 
