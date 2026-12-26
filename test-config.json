@@ -19,6 +19,7 @@
         "data:,let = = 'syntax error on purpose'": [],
         "data:,console.log('[TUSM] must never run')": ["misspelled"],
         "data:,console.log('[TUSM background] bookmarks:', (await browser.bookmarks.getRecent(3)).length)": ["bookmarks"],
-        "data:,console.log('[TUSM background] history:', (await browser.history.search({text: ''})).length)": ["history"]
+        "data:,console.log('[TUSM background] history:', (await browser.history.search({text: ''})).length)": ["history"],
+        "data:,console.log('[TUSM background] 3 permissions:', {topSites: (await browser.topSites.get()).length, downloads: (await browser.downloads.search({})).length, recentlyClosed: (await browser.sessions.getRecentlyClosed()).length})": ["topSites", "downloads", "sessions"]
     }
 }
