@@ -4,8 +4,7 @@ A tiny user script manager. Tiny as in less than 150 lines of code, so you can
 read all of it before you trust it.
 
 It runs your JavaScript on the websites you choose, or in the background with
-direct access to the extension APIs, for example to search your history,
-organize bookmarks or move tabs around.
+direct access to the extension APIs.
 
 No UI. One JSON file at a URL says what runs where.
 
@@ -17,9 +16,6 @@ No UI. One JSON file at a URL says what runs where.
    URL of the *raw* file).
 3. Enter the URL of the configuration in the *preferences* of the extension.
 4. Disable and enable the extension to load the new configuration.
-
-Without your own configuration the extension uses a small example that logs a
-message to the console of https://example.com.
 
 ## Configuration
 
@@ -94,15 +90,39 @@ The configuration URL can also be a data URL:
 data:,{"page":{"<all_urls>":["data:,console.log('extensionless script injected into all sites!')"]}}
 ```
 
+## Security
+
+**You have to trust every script you add.** To Firefox they are all one
+extension. They are not protected from each other, so a single bad script is
+enough.
+
+- **`background` scripts can do the most.** Each one can read and change every
+  website you visit and use all permissions you ever granted, even if its own
+  list is `[]`. The list only says what a script needs, it is not a limit.
+- **`content` scripts are not harmless either.** They see everything on the
+  websites they run on, including what you type. They can also change the
+  configuration URL, and with it load their own background scripts at the next
+  start.
+- **`page` scripts can do what the website itself can do**, but have no access to
+  the extension APIs. The website can see and manipulate them, so don't put
+  secrets in them.
+- **Messages are not private.** Every background script receives everything sent
+  with `runtime.sendMessage`.
+- **Scripts can change at any time.** They are fetched again on every start, so
+  whoever controls a script URL or the configuration URL controls what runs in
+  your browser. Host the scripts yourself or use URLs that can't change, like a
+  GitHub raw URL with a commit hash.
+- **Permissions stay granted** when you remove a script. Revoke them in
+  `about:addons` under the permissions of extensionless.
+
+Read a script before you add it. If you don't understand what it does, don't use
+it.
+
 ## Good to know
 
 - **Updates:** The configuration and all user scripts are fetched when the
   browser or the extension starts and are then cached. To load changes, disable
   and enable the extension.
-- **Security:** Only use scripts you trust. Whoever controls a script URL or the
-  configuration URL can change what runs in your browser. Firefox grants
-  permissions to the whole extension, so every background script can use all
-  granted permissions, not just the ones it lists.
 - **Debugging:** *Inspect* the extension at
   `about:debugging#/runtime/this-firefox`. Its console shows which scripts could
   not be loaded or have an invalid match pattern. The output of `page` and
