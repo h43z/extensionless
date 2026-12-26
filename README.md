@@ -1,13 +1,13 @@
 # extensionless
 
-A tiny user script manager.
+A tiny user script manager. Tiny as in less than 150 lines of code, so you can
+read all of it before you trust it.
 
 It runs your JavaScript on the websites you choose, or in the background with
 direct access to the extension APIs, for example to search your history,
 organize bookmarks or move tabs around.
 
-No UI. One JSON file at a URL says what runs where. Less than 150 lines of code,
-read it before you trust it.
+No UI. One JSON file at a URL says what runs where.
 
 ## Getting started
 
