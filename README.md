@@ -73,7 +73,8 @@ Each entry is a user script and a list of the
 it needs. Use `[]` if it needs none.
 
 If permissions are missing, **click the extension icon** to grant them. The
-script starts afterwards. Firefox remembers granted permissions, so you only
+script starts afterwards. The number on the icon shows how many scripts are
+waiting. Firefox remembers granted permissions, so you only
 have to do this once.
 
 Only permissions listed under `optional_permissions` in the

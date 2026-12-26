@@ -15,6 +15,7 @@ async function main(){
   browser.browserAction.onClicked.addListener(requestPermissions)
 
   await startBackgroundScripts(background)
+  updateBadge()
 }
 
 async function loadConfig(){
@@ -144,6 +145,12 @@ async function requestPermissions(){
 
   // splice empties the list so that no script can run twice
   for(const {script} of pending.splice(0)) runBackgroundScript(script)
+  updateBadge()
+}
+
+// Show on the extension icon how many user scripts wait for permissions
+function updateBadge(){
+  browser.browserAction.setBadgeText({text: pending.length ? String(pending.length) : ''})
 }
 
 function runBackgroundScript(script){
