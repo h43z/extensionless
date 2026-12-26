@@ -22,25 +22,21 @@ are effectively extensions, without having to build, sign and publish one.
 ```json
 {
     "page": {
-        "https://google.com/": [
-            "https://example.com/my-userscript.js"
-        ],
-        "<all_urls>": [
-            "data:,console.log('injected into all websites')",
-            "https://gist.githubusercontent.com/h43z/198ef7834a326811678b0d55d833cc04/raw/clickonselection.js"
-        ]
+        "https://example.com/my-userscript.js": ["https://google.com/"],
+        "data:,console.log('injected into all websites')": ["<all_urls>"]
     },
     "content": {
-        "https://example.com/*": [
-            "data:,console.log('I can use', browser.storage)"
-        ]
+        "data:,console.log('I can use', browser.storage)": ["https://example.com/*", "https://example.org/*"]
     },
     "background": {
         "data:,console.log(browser)": [],
-        "https://example.com/my-background-userscript.js": ["webRequest", "webRequestBlocking"]
+        "https://example.com/my-background-userscript.js": ["webRequest", "webRequestBlocking", "https://example.com/*"]
     }
 }
 ```
+
+Every user script is followed by a list of what it needs: websites and
+permissions. extensionless asks you for exactly that.
 
 The three sections are the environments a user script can run in. All of them
 are optional.
@@ -51,39 +47,34 @@ are optional.
 | `content` | an isolated environment that shares only the document with the website | change the document and use a few extension APIs |
 | `background` | the extension, independent of any website | use the extension APIs (tabs, bookmarks, webRequest, etc.) |
 
-### page and content
+### Websites
 
-Each entry is a
-[match pattern](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Match_patterns)
-and a list of user scripts. The scripts run if the pattern matches the URL of
-the website.
+Websites are written as
+[match patterns](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Match_patterns).
 
 - `https://google.com/` matches exactly https://google.com/
 - `*://*.google.com/*` matches all pages of google.com and its subdomains
 - `<all_urls>` matches all websites
 
-Scripts run before any script of the website. They are not injected into iframes.
+For `page` and `content` scripts they decide **where the script runs**. It runs
+before any script of the website, but not in iframes.
 
-### background
-
-Each entry is a user script and a list of what it needs. Use `[]` if it needs
-nothing. The list can contain
-
-- [API permissions](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/permissions#api_permissions)
-  like `"bookmarks"`, if they are listed under `optional_permissions` in the
-  [manifest.json](manifest.json)
-- match patterns of websites it has to access, like `"https://example.com/*"`.
-  `webRequest`, for example, only sees requests to these websites.
+`background` scripts don't run in websites. For them it only means **access**,
+`webRequest`, for example, only sees requests to these websites.
 
 ### Permissions
 
-extensionless has no access to any website until you grant it. `page` and
-`content` scripts need access to the websites in their pattern, `background`
-scripts need what is in their list.
+`background` scripts can also list
+[API permissions](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/permissions#api_permissions)
+like `"bookmarks"`, if they are part of `optional_permissions` in the
+[manifest.json](manifest.json). Use `[]` if a script needs nothing.
 
-If something is missing, **click the extension icon** to grant it. The number on
-the icon shows how many scripts are waiting. Reload open websites afterwards.
-Firefox remembers what you granted, so you only have to do this once.
+### Granting access
+
+extensionless has no access to any website or permission until you grant it. If
+a script needs something that is missing, **click the extension icon**. The
+number on the icon shows how many scripts are waiting. Reload open websites
+afterwards. Firefox remembers what you granted, so you only have to do this once.
 
 ### Script URLs
 
@@ -97,7 +88,7 @@ unless you granted access to it. GitHub raw URLs and gists do.
 The configuration URL can also be a data URL:
 
 ```
-data:,{"page":{"<all_urls>":["data:,console.log('extensionless script injected into all sites!')"]}}
+data:,{"page":{"data:,console.log('extensionless script injected into all sites!')":["<all_urls>"]}}
 ```
 
 ## Security

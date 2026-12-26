@@ -1,21 +1,12 @@
 {
     "page": {
-        "https://github.com/*": [
-            "data:,console.log('[TUSM page 1] first ü %23hash', 'extension API:', typeof browser)",
-            "http://127.0.0.1:8000/does-not-exist.js",
-            "data:,console.log('[TUSM page 2] second 😀', 'scripts of the website so far:', document.scripts.length)"
-        ],
-        "*.invalid-pattern.com": [
-            "data:,console.log('[TUSM] must never run')"
-        ]
+        "data:,console.log('[TUSM page 1] first ü %23hash', 'extension API:', typeof browser)": ["https://github.com/*"],
+        "http://127.0.0.1:8000/does-not-exist.js": ["https://github.com/*"],
+        "data:,console.log('[TUSM page 2] second 😀', 'scripts of the website so far:', document.scripts.length)": ["https://github.com/*"],
+        "data:,console.log('[TUSM] must never run')": ["*.invalid-pattern.com"]
     },
     "content": {
-        "https://github.com/*": [
-            "data:,console.log('[TUSM content] extension API:', typeof browser)"
-        ],
-        "https://example.com/*": [
-            "data:,console.log('[TUSM content] extension API:', typeof browser)"
-        ]
+        "data:,console.log('[TUSM content] extension API:', typeof browser)": ["https://github.com/*", "https://example.com/*"]
     },
     "background": {
         "data:,console.log('[TUSM background] runs without permissions')": [],

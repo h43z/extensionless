@@ -1,14 +1,25 @@
 const pending = [] // {url, needs, start} user scripts waiting for an icon click
 
-async function main(){
-  const {page = {}, content = {}, background = {}} = await loadConfig()
+// The sections of the config and how their user scripts are started
+const sections = {
+  page: (code, matches) => registerScript(code, matches, 'MAIN'),
+  // All content scripts of a page share one scope, the function keeps their
+  // variables apart
+  content: (code, matches) => registerScript(`(() => {\n${code}\n})()`, matches, 'ISOLATED'),
+  background: runBackgroundScript
+}
 
-  await registerScripts(page, 'MAIN')
-  await registerScripts(content, 'ISOLATED')
+async function main(){
+  const config = await loadConfig()
+
+  for(const [section, start] of Object.entries(sections)){
+    for(const [url, needs] of Object.entries(config[section] ?? {})){
+      const code = await fetchScript(url)
+      if(code) await startWhenGranted(url, needs, matches => start(code, matches))
+    }
+  }
 
   browser.browserAction.onClicked.addListener(requestPermissions)
-
-  await startBackgroundScripts(background)
   updateBadge()
 }
 
@@ -17,7 +28,7 @@ async function loadConfig(){
 
   if(!configUrl){
     // A harmless example, visible as a template in the preferences
-    configUrl = `data:,{"page":{"https://example.com/*":["data:,console.log('extensionless works!')"]}}`
+    configUrl = `data:,{"page":{"data:,console.log('extensionless works!')":["https://example.com/*"]}}`
     await browser.storage.local.set({configUrl})
   }
 
@@ -28,26 +39,13 @@ async function loadConfig(){
 
 // Firefox runs registered user scripts itself, before any script of the website.
 // Scripts in the MAIN world are not blocked by the Content Security Policy.
-async function registerScripts(patterns, world){
-  for(const [pattern, urls] of Object.entries(patterns)){
-    for(const url of urls){
-      let code = await fetchScript(url)
-      if(!code) continue
-
-      // All content scripts of a page share one scope, the function keeps
-      // their variables apart
-      if(world === 'ISOLATED') code = `(() => {\n${code}\n})()`
-
-      await startWhenGranted(url, [pattern], () =>
-        browser.contentScripts.register({
-          matches: [pattern],
-          js: [{code}],
-          runAt: 'document_start',
-          world
-        })
-      )
-    }
-  }
+function registerScript(code, matches, world){
+  return browser.contentScripts.register({
+    matches,
+    js: [{code}],
+    runAt: 'document_start',
+    world
+  })
 }
 
 async function fetchText(url){
@@ -63,19 +61,13 @@ function fetchScript(url){
   })
 }
 
-async function startBackgroundScripts(scripts){
-  for(const [url, needs] of Object.entries(scripts)){
-    const script = await fetchScript(url)
-    if(script) await startWhenGranted(url, needs, () => runBackgroundScript(script))
-  }
-}
-
 // needs is a list of API permissions and match patterns of websites
 async function startWhenGranted(url, needs, start){
   try{
+    const permissions = toPermissions(needs)
     // Permissions persist, so after the first grant this is true on every start
-    if(await browser.permissions.contains(toPermissions(needs))){
-      await start()
+    if(await browser.permissions.contains(permissions)){
+      await start(permissions.origins)
     }else{
       console.log(`Click the extension icon to grant ${needs} for ${url}`)
       pending.push({url, needs, start})
