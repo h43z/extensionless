@@ -1,12 +1,11 @@
 # extensionless
 
-A tiny user script manager. Tiny as in less than 150 lines of code, so you can
-read all of it before you trust it.
+A tiny firefox extension to manage user scripts. Tiny as in less than 150 lines
+of code, so you can read all of it.
 
 It runs your JavaScript on the websites you choose, or in the background with
-direct access to the extension APIs.
-
-No UI. One JSON file at a URL says what runs where.
+direct access to the extension APIs. This means you can create user scripts that
+are effectively extensions, without having to build, sign and publish one.
 
 ## Getting started
 
@@ -108,6 +107,12 @@ enough.
   secrets in them.
 - **Messages are not private.** Every background script receives everything sent
   with `runtime.sendMessage`.
+  - In content scripts, address your messages so that other scripts can ignore
+    them: `browser.runtime.sendMessage({to: 'my-script', cmd: 'close-tab'})`. In
+    the background script, start the listener with
+    `if(message.to !== 'my-script') return`.
+  - This only prevents mix-ups, other scripts can still read along. Don't send
+    passwords or other secrets.
 - **Scripts can change at any time.** They are fetched again on every start, so
   whoever controls a script URL or the configuration URL controls what runs in
   your browser. Host the scripts yourself or use URLs that can't change, like a
