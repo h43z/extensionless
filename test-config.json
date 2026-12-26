@@ -1,16 +1,19 @@
 {
     "page": {
-        "^https://github\\.com/": [
+        "https://github.com/*": [
             "data:,console.log('[TUSM page 1] first ü %23hash', 'extension API:', typeof browser)",
             "http://127.0.0.1:8000/does-not-exist.js",
-            "data:,console.log('[TUSM page 2] second 😀', 'leftover script tags:', document.querySelectorAll('script[src^=\"data:text/javascript\"]').length)"
+            "data:,console.log('[TUSM page 2] second 😀', 'scripts of the website so far:', document.scripts.length)"
         ],
         "*.invalid-pattern.com": [
             "data:,console.log('[TUSM] must never run')"
         ]
     },
     "content": {
-        "^https://(github\\.com|example\\.com)/": [
+        "https://github.com/*": [
+            "data:,console.log('[TUSM content] extension API:', typeof browser)"
+        ],
+        "https://example.com/*": [
             "data:,console.log('[TUSM content] extension API:', typeof browser)"
         ]
     },

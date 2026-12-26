@@ -1,20 +1,11 @@
-const injections = [] // {regex, code} for page and content user scripts
 const pending = []    // {script, permissions} background user scripts waiting for an icon click
 
 async function main(){
   const {page = {}, content = {}, background = {}} = await loadConfig()
 
-  await loadInjections(page, pageScriptLoader)
-  await loadInjections(content, script => script)
+  await registerScripts(page, 'MAIN')
+  await registerScripts(content, 'ISOLATED')
 
-  // With the url filter the listener only runs if really necessary, though a
-  // user script for ALL websites makes the filter effectively useless
-  // Firefox throws on an empty filter, so skip it if there is nothing to inject
-  if(injections.length > 0){
-    browser.webNavigation.onCommitted.addListener(onCommitted, {
-      url: injections.map(({regex}) => ({urlMatches: regex.source}))
-    })
-  }
   browser.browserAction.onClicked.addListener(requestPermissions)
 
   await startBackgroundScripts(background)
@@ -26,7 +17,7 @@ async function loadConfig(){
 
   if(!configUrl){
     // A harmless example, visible as a template in the preferences
-    configUrl = `data:,{"page":{"^https://example.com/":["data:,console.log('tiny user script manager works!')"]}}`
+    configUrl = `data:,{"page":{"https://example.com/*":["data:,console.log('tiny user script manager works!')"]}}`
     await browser.storage.local.set({configUrl})
   }
 
@@ -35,20 +26,25 @@ async function loadConfig(){
   return config
 }
 
-// Fetch the user scripts sequentially and cache them with their regex
-async function loadInjections(patterns, toCode){
+// Firefox runs registered user scripts itself, before any script of the website.
+// Scripts in the MAIN world are not blocked by the Content Security Policy.
+async function registerScripts(patterns, world){
   for(const [pattern, urls] of Object.entries(patterns)){
-    let regex
-    try{
-      regex = new RegExp(pattern)
-    }catch(error){
-      console.error(`Ignoring invalid pattern "${pattern}"`, error)
-      continue
-    }
-
     for(const url of urls){
-      const script = await fetchScript(url)
-      if(script) injections.push({regex, code: toCode(script)})
+      const code = await fetchScript(url)
+      if(!code) continue
+
+      try{
+        await browser.contentScripts.register({
+          matches: [pattern],
+          js: [{code}],
+          runAt: 'document_start',
+          world
+        })
+      }catch(error){
+        // For example an invalid match pattern
+        console.error(`Could not register ${url} for "${pattern}"`, error)
+      }
     }
   }
 }
@@ -64,52 +60,6 @@ function fetchScript(url){
   return fetchText(url).catch(error => {
     console.error(`Could not load ${url}`, error)
   })
-}
-
-function onCommitted({frameId, tabId, url}){
-  if(frameId !== 0) return // ignore iframes
-
-  for(const {regex, code} of injections){
-    if(!regex.test(url)) continue
-
-    console.log(`Injecting a user script into ${url}, matched by ${regex}`)
-    browser.tabs.executeScript(tabId, {code, runAt: 'document_start'})
-  }
-}
-
-// To get a userscript into the page context we have to go through a
-// contentscript. The contentscript can then again inject a script tag
-// which loads the userscript.
-// Converting the userScript into any kind of URL (here data URL)
-// allows us to bypass all Content Security Policies of a page except
-// if it has the sandbox directive.
-function pageScriptLoader(script){
-  // Without a charset the browser would use the encoding of the page
-  const src = 'data:text/javascript;charset=utf-8,' + encodeURIComponent(script)
-  return `(${injectPageScript})(${JSON.stringify(src)})`
-}
-
-// Runs as a contentscript, so it can't use anything defined outside of it
-function injectPageScript(src){
-  const inject = () => {
-    const element = document.createElement('script')
-    element.src = src
-    // run multiple userscripts in order, does not block parsing of HTML
-    element.async = false
-    element.onload = () => element.remove()
-    document.documentElement.prepend(element)
-  }
-
-  // minimal DOM is already there inject right away
-  if(document.documentElement) return inject()
-
-  // wait for document.documentElement to appear in the DOM
-  // to inject userscript as early as possible
-  new MutationObserver((_, observer) => {
-    if(!document.documentElement) return
-    observer.disconnect()
-    inject()
-  }).observe(document, {childList: true})
 }
 
 async function startBackgroundScripts(scripts){

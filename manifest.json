@@ -2,7 +2,7 @@
   "description": "just inject user scripts",
   "manifest_version": 2,
   "name": "tiny user script manager",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "background": {
     "scripts": ["background-script.js"]
   },
@@ -10,7 +10,7 @@
   "options_ui": {
     "page": "options.html"
   },
-  "permissions": ["webNavigation", "storage", "<all_urls>"],
+  "permissions": ["storage", "<all_urls>"],
   "optional_permissions": [
     "<all_urls>",
     "activeTab",
@@ -43,6 +43,7 @@
     "tabGroups",
     "tabs",
     "topSites",
+    "webNavigation",
     "webRequest",
     "webRequestAuthProvider",
     "webRequestBlocking",
@@ -52,6 +53,7 @@
   "browser_specific_settings": {
     "gecko": {
       "id": "tinyuserscripts@h43z",
+      "strict_min_version": "128.0",
       "data_collection_permissions": {
         "required": ["none"]
       }
