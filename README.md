@@ -36,9 +36,10 @@ are effectively extensions, without having to build, sign and publish one.
 }
 ```
 
-- `permissions` is what you give to extensionless. **Every script can use all of
-  it.**
-- `page`, `content` and `background` say which scripts run, and where.
+- `permissions` is everything you grant to extensionless. It is one list for all
+  scripts, because Firefox can't grant something to a single script.
+- `page`, `content` and `background` say which scripts run, and where. They never
+  ask for a permission themselves.
 
 All of them are optional. The last three are the environments a user script can
 run in:
@@ -58,7 +59,15 @@ Each entry is a user script and a list of the websites it runs on, written as
 - `*://*.google.com/*` matches all pages of google.com and its subdomains
 - `<all_urls>` matches all websites
 
-The websites also have to be in `permissions`, otherwise the script doesn't run.
+This list only says **where the script runs**. extensionless also needs access to
+these websites, so they have to be covered by `permissions` too. Otherwise the
+script doesn't run and there is an error in the console.
+
+| `permissions` | script in `content` | Result |
+|---|---|---|
+| `["<all_urls>"]` | `["https://github.com/*"]` | access to all websites, runs on GitHub |
+| `["https://github.com/*"]` | `["https://github.com/*"]` | access to GitHub, runs on GitHub |
+| `[]` | `["https://github.com/*"]` | does not run |
 
 Scripts run before any script of the website. They are not injected into iframes.
 
@@ -70,7 +79,8 @@ A list of user scripts. They run once, when the extension starts.
 
 A list of
 
-- websites, as match patterns
+- websites, as match patterns: for `page` and `content` scripts to run there, and
+  for `background` scripts to access them, for example with `webRequest`
 - [API permissions](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/permissions#api_permissions)
   like `"bookmarks"`, if they are part of `optional_permissions` in the
   [manifest.json](manifest.json)
@@ -148,3 +158,6 @@ it.
   `eval`. Manifest V3 forbids that, and its replacement for user scripts, the
   `userScripts` API, gives them no access to the extension APIs. With V3, the
   `background` section would have to go, and scripts could only run on websites.
+- **Configurations from before 0.3.0** have to be changed: `page` and `content`
+  now list websites per script instead of scripts per website, `background` is a
+  plain list, and all permissions and websites go into `permissions`.
