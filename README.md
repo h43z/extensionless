@@ -1,11 +1,13 @@
 # tiny user script manager
 
-is an extremely small Firefox extension for injecting user scripts (your own
-JavaScript code) into websites.
+Use Firefox's extension APIs without building an extension: just a script and a
+line of JSON.
 
-There is no user interface for managing scripts. You give the extension a URL
-that returns a configuration in JSON format. The configuration defines which
-user scripts run on which websites.
+Your JavaScript in any website, or in the background with access to Firefox's
+extension APIs.
+
+No UI. One JSON file at a URL says what runs where. ~6 KB of code, read it
+before you trust it.
 
 ## Getting started
 
