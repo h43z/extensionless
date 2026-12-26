@@ -15,12 +15,13 @@ are effectively extensions, without having to build, sign and publish one.
    URL of the *raw* file).
 3. Enter the URL of the configuration in the *preferences* of the extension.
 4. Disable and enable the extension to load the new configuration.
-5. Click the extension icon to grant your scripts access to their websites.
+5. Click the extension icon to grant the permissions in your configuration.
 
 ## Configuration
 
 ```json
 {
+    "permissions": ["<all_urls>", "webRequest", "webRequestBlocking"],
     "page": {
         "https://example.com/my-userscript.js": ["https://google.com/"],
         "data:,console.log('injected into all websites')": ["<all_urls>"]
@@ -28,18 +29,19 @@ are effectively extensions, without having to build, sign and publish one.
     "content": {
         "data:,console.log('I can use', browser.storage)": ["https://example.com/*", "https://example.org/*"]
     },
-    "background": {
-        "data:,console.log(browser)": [],
-        "https://example.com/my-background-userscript.js": ["webRequest", "webRequestBlocking", "https://example.com/*"]
-    }
+    "background": [
+        "data:,console.log(browser)",
+        "https://example.com/my-background-userscript.js"
+    ]
 }
 ```
 
-Every user script is followed by a list of what it needs: websites and
-permissions. extensionless asks you for exactly that.
+- `permissions` is what you give to extensionless. **Every script can use all of
+  it.**
+- `page`, `content` and `background` say which scripts run, and where.
 
-The three sections are the environments a user script can run in. All of them
-are optional.
+All of them are optional. The last three are the environments a user script can
+run in:
 
 | Section | Runs in | Use it to |
 |---|---|---|
@@ -47,34 +49,36 @@ are optional.
 | `content` | an isolated environment that shares only the document with the website | change the document and use a few extension APIs |
 | `background` | the extension, independent of any website | use the extension APIs (tabs, bookmarks, webRequest, etc.) |
 
-### Websites
+### page and content
 
-Websites are written as
+Each entry is a user script and a list of the websites it runs on, written as
 [match patterns](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Match_patterns).
 
 - `https://google.com/` matches exactly https://google.com/
 - `*://*.google.com/*` matches all pages of google.com and its subdomains
 - `<all_urls>` matches all websites
 
-For `page` and `content` scripts they decide **where the script runs**. It runs
-before any script of the website, but not in iframes.
+The websites also have to be in `permissions`, otherwise the script doesn't run.
 
-`background` scripts don't run in websites. For them it only means **access**,
-`webRequest`, for example, only sees requests to these websites.
+Scripts run before any script of the website. They are not injected into iframes.
 
-### Permissions
+### background
 
-`background` scripts can also list
-[API permissions](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/permissions#api_permissions)
-like `"bookmarks"`, if they are part of `optional_permissions` in the
-[manifest.json](manifest.json). Use `[]` if a script needs nothing.
+A list of user scripts. They run once, when the extension starts.
 
-### Granting access
+### permissions
 
-extensionless has no access to any website or permission until you grant it. If
-a script needs something that is missing, **click the extension icon**. The
-number on the icon shows how many scripts are waiting. Reload open websites
-afterwards. Firefox remembers what you granted, so you only have to do this once.
+A list of
+
+- websites, as match patterns
+- [API permissions](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/permissions#api_permissions)
+  like `"bookmarks"`, if they are part of `optional_permissions` in the
+  [manifest.json](manifest.json)
+
+If the icon shows a **!**, something in the list is not granted yet and no script
+runs. **Click the icon** to grant it and reload open websites afterwards. Firefox
+remembers it, so you only have to do this again when you add something to the
+list. Read [what it means](#security) before you click.
 
 ### Script URLs
 
@@ -88,7 +92,7 @@ unless you granted access to it. GitHub raw URLs and gists do.
 The configuration URL can also be a data URL:
 
 ```
-data:,{"page":{"data:,console.log('extensionless script injected into all sites!')":["<all_urls>"]}}
+data:,{"permissions":["<all_urls>"],"page":{"data:,console.log('extensionless script injected into all sites!')":["<all_urls>"]}}
 ```
 
 ## Security
@@ -97,11 +101,14 @@ data:,{"page":{"data:,console.log('extensionless script injected into all sites!
 extension. They are not protected from each other, so a single bad script is
 enough.
 
-- **`background` scripts can do the most.** Each one can use everything you
-  ever granted to any script: all permissions, and reading and changing all of
-  those websites, even if its own list is `[]`. The list only says what a script
-  needs, it is not a limit. A single script for `<all_urls>` gives all
-  background scripts access to every website.
+- **Access to a website means full access.** With it, extensionless can read and
+  change its pages, including passwords you type, and send requests as you, with
+  your login, even if the website isn't open.
+- **It covers the whole host.** A path like in `https://example.com/blog/*` limits
+  where a script runs, but not what can be accessed.
+- **`background` scripts can use everything in `permissions`**, no matter which
+  script it is meant for. With `<all_urls>`, all of them have access to every
+  website. So keep the list as short as possible.
 - **`content` scripts are not harmless either.** They see everything on the
   websites they run on, including what you type. They can also change the
   configuration URL, and with it load their own background scripts at the next
@@ -121,8 +128,8 @@ enough.
   whoever controls a script URL or the configuration URL controls what runs in
   your browser. Host the scripts yourself or use URLs that can't change, like a
   GitHub raw URL with a commit hash.
-- **Permissions stay granted** when you remove a script. Revoke them in
-  `about:addons` under the permissions of extensionless.
+- **Permissions stay granted** when you remove them from the configuration.
+  Revoke them in `about:addons` under the permissions of extensionless.
 
 Read a script before you add it. If you don't understand what it does, don't use
 it.
@@ -134,7 +141,8 @@ it.
   and enable the extension.
 - **Debugging:** *Inspect* the extension at
   `about:debugging#/runtime/this-firefox`. Its console shows which scripts could
-  not be loaded or have an invalid match pattern. The output of `page` and
+  not be loaded or registered. If the icon shows **ERR**, nothing was started, for
+  example because of a misspelled permission. The output of `page` and
   `content` scripts is in the console of the website.
 - **Why Manifest V2:** Background scripts are fetched from a URL and run with
   `eval`. Manifest V3 forbids that, and its replacement for user scripts, the

@@ -1,26 +1,23 @@
-const pending = [] // {url, needs, start} user scripts waiting for an icon click
-
-// The sections of the config and how their user scripts are started
-const sections = {
-  page: (code, matches) => registerScript(code, matches, 'MAIN'),
-  // All content scripts of a page share one scope, the function keeps their
-  // variables apart
-  content: (code, matches) => registerScript(`(() => {\n${code}\n})()`, matches, 'ISOLATED'),
-  background: runBackgroundScript
-}
-
 async function main(){
   const config = await loadConfig()
+  const permissions = toPermissions(config.permissions ?? [])
 
-  for(const [section, start] of Object.entries(sections)){
-    for(const [url, needs] of Object.entries(config[section] ?? {})){
-      const code = await fetchScript(url)
-      if(code) await startWhenGranted(url, needs, matches => start(code, matches))
-    }
-  }
+  // Permissions persist, so after the first grant this is true on every start
+  if(await browser.permissions.contains(permissions)) return startScripts(config)
 
-  browser.browserAction.onClicked.addListener(requestPermissions)
-  updateBadge()
+  console.log('Click the extension icon to grant', config.permissions)
+  setBadge('!')
+
+  browser.browserAction.onClicked.addListener(async function grant(){
+    // Has to be called before any other await, firefox only allows
+    // it as a direct response to a user action
+    if(!await browser.permissions.request(permissions)) return
+
+    // Clicking twice must not start the scripts twice
+    if(!browser.browserAction.onClicked.hasListener(grant)) return
+    browser.browserAction.onClicked.removeListener(grant)
+    startScripts(config).then(() => setBadge(''), showError)
+  })
 }
 
 async function loadConfig(){
@@ -28,7 +25,7 @@ async function loadConfig(){
 
   if(!configUrl){
     // A harmless example, visible as a template in the preferences
-    configUrl = `data:,{"page":{"data:,console.log('extensionless works!')":["https://example.com/*"]}}`
+    configUrl = `data:,{"permissions":["https://example.com/*"],"page":{"data:,console.log('extensionless works!')":["https://example.com/*"]}}`
     await browser.storage.local.set({configUrl})
   }
 
@@ -37,15 +34,48 @@ async function loadConfig(){
   return config
 }
 
+// Firefox wants websites and API permissions separately
+function toPermissions(list){
+  const isWebsite = permission => /[:*<]/.test(permission)
+  return {
+    origins: list.filter(isWebsite),
+    permissions: list.filter(permission => !isWebsite(permission))
+  }
+}
+
+async function startScripts({page = {}, content = {}, background = []}){
+  for(const [url, matches] of Object.entries(page)){
+    const code = await fetchScript(url)
+    if(code) await registerScript(url, code, matches, 'MAIN')
+  }
+
+  for(const [url, matches] of Object.entries(content)){
+    const code = await fetchScript(url)
+    // All content scripts of a page share one scope, the function keeps their
+    // variables apart
+    if(code) await registerScript(url, `(() => {\n${code}\n})()`, matches, 'ISOLATED')
+  }
+
+  for(const url of background){
+    const code = await fetchScript(url)
+    if(code) runBackgroundScript(code)
+  }
+}
+
 // Firefox runs registered user scripts itself, before any script of the website.
 // Scripts in the MAIN world are not blocked by the Content Security Policy.
-function registerScript(code, matches, world){
-  return browser.contentScripts.register({
-    matches,
-    js: [{code}],
-    runAt: 'document_start',
-    world
-  })
+async function registerScript(url, code, matches, world){
+  try{
+    await browser.contentScripts.register({
+      matches,
+      js: [{code}],
+      runAt: 'document_start',
+      world
+    })
+  }catch(error){
+    // For example a website that is missing in the permissions
+    console.error(`Could not register ${url} for ${matches}`, error)
+  }
 }
 
 async function fetchText(url){
@@ -61,56 +91,6 @@ function fetchScript(url){
   })
 }
 
-// needs is a list of API permissions and match patterns of websites
-async function startWhenGranted(url, needs, start){
-  try{
-    const permissions = toPermissions(needs)
-    // Permissions persist, so after the first grant this is true on every start
-    if(await browser.permissions.contains(permissions)){
-      await start(permissions.origins)
-    }else{
-      console.log(`Click the extension icon to grant ${needs} for ${url}`)
-      pending.push({url, needs, start})
-    }
-  }catch(error){
-    // For example a misspelled permission or an invalid match pattern
-    console.error(`Could not start ${url} with ${needs}`, error)
-  }
-}
-
-// Firefox wants websites and API permissions separately
-function toPermissions(needs){
-  const isWebsite = need => /[:*<]/.test(need)
-  return {
-    origins: needs.filter(isWebsite),
-    permissions: needs.filter(need => !isWebsite(need))
-  }
-}
-
-async function requestPermissions(){
-  if(pending.length === 0) return
-
-  const needs = [...new Set(pending.flatMap(({needs}) => needs))]
-
-  try{
-    // Has to be called before any other await, firefox only allows
-    // it as a direct response to a user action
-    if(!await browser.permissions.request(toPermissions(needs))) return
-  }catch(error){
-    console.error(`Could not request ${needs}`, error)
-    return
-  }
-
-  // splice empties the list so that no script can run twice
-  for(const {url, needs, start} of pending.splice(0)) await startWhenGranted(url, needs, start)
-  updateBadge()
-}
-
-// Show on the extension icon how many user scripts wait for permissions
-function updateBadge(){
-  browser.browserAction.setBadgeText({text: pending.length ? String(pending.length) : ''})
-}
-
 function runBackgroundScript(script){
   try{
     eval(`
@@ -124,4 +104,14 @@ function runBackgroundScript(script){
   }
 }
 
-main()
+function setBadge(text){
+  browser.browserAction.setBadgeText({text})
+}
+
+// For example a config that can't be loaded or a misspelled permission
+function showError(error){
+  console.error('Could not start', error)
+  setBadge('ERR')
+}
+
+main().catch(showError)

@@ -1,19 +1,20 @@
 {
+    "permissions": ["https://github.com/*", "https://example.com/*", "bookmarks", "history", "topSites", "downloads", "sessions"],
     "page": {
         "data:,console.log('[TUSM page 1] first ü %23hash', 'extension API:', typeof browser)": ["https://github.com/*"],
         "http://127.0.0.1:8000/does-not-exist.js": ["https://github.com/*"],
         "data:,console.log('[TUSM page 2] second 😀', 'scripts of the website so far:', document.scripts.length)": ["https://github.com/*"],
-        "data:,console.log('[TUSM] must never run')": ["*.invalid-pattern.com"]
+        "data:,console.log('[TUSM] must never run')": ["*.invalid-pattern.com"],
+        "data:,console.log('[TUSM] must never run, website is not in permissions')": ["https://example.org/*"]
     },
     "content": {
         "data:,console.log('[TUSM content] extension API:', typeof browser)": ["https://github.com/*", "https://example.com/*"]
     },
-    "background": {
-        "data:,console.log('[TUSM background] runs without permissions')": [],
-        "data:,let = = 'syntax error on purpose'": [],
-        "data:,console.log('[TUSM] must never run')": ["misspelled"],
-        "data:,console.log('[TUSM background] bookmarks:', (await browser.bookmarks.getRecent(3)).length)": ["bookmarks"],
-        "data:,console.log('[TUSM background] history:', (await browser.history.search({text: ''})).length)": ["history"],
-        "data:,console.log('[TUSM background] 3 permissions:', {topSites: (await browser.topSites.get()).length, downloads: (await browser.downloads.search({})).length, recentlyClosed: (await browser.sessions.getRecentlyClosed()).length})": ["topSites", "downloads", "sessions"]
-    }
+    "background": [
+        "data:,console.log('[TUSM background] runs without permissions')",
+        "data:,let = = 'syntax error on purpose'",
+        "data:,console.log('[TUSM background] bookmarks:', (await browser.bookmarks.getRecent(3)).length)",
+        "data:,console.log('[TUSM background] history:', (await browser.history.search({text: ''})).length)",
+        "data:,console.log('[TUSM background] 3 permissions:', {topSites: (await browser.topSites.get()).length, downloads: (await browser.downloads.search({})).length, recentlyClosed: (await browser.sessions.getRecentlyClosed()).length})"
+    ]
 }
