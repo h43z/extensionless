@@ -119,30 +119,17 @@ data:,{"permissions":["<all_urls>"],"page":{"<all_urls>":["data:,console.log('ex
 ### Pinning with a hash
 
 Optionally, add the SHA-256 hash of the file to the end of a URL. If the file
-changes, it is not loaded anymore. This works with any host.
+changes, it is not loaded anymore. This works with any host, for script URLs and
+for the configuration URL.
 
 ```
 https://example.com/my-userscript.js#sha256-<hash>
+https://example.com/my-config.json#sha256-<hash>
 ```
 
-Download the script and read it first, the hash only makes sure that it stays the
-same. Then get the hash of the downloaded file:
-
-```sh
-curl -fL https://example.com/my-userscript.js -o script.js
-sha256sum script.js
-```
-
-There are two ways to use it:
-
-| Hash on | Protects against | When something changes |
-|---|---|---|
-| scripts | a script being replaced, as long as the attacker can't change your configuration too | update the hash in the configuration |
-| the configuration URL and **all** scripts | any file being replaced, even if everything is on the same server | update the configuration, then its hash in the preferences |
-
-The second one works because the hash of the configuration is stored in your
-browser, and the configuration contains the hashes of the scripts. A script
-without a hash can still be replaced.
+A hash on a script is part of your configuration. Someone who can change the
+script and the configuration can simply update the hash too. To prevent that, add
+a hash to the configuration URL in the preferences as well.
 
 - If a script doesn't match, it is skipped and there is an error in the console.
   If the configuration doesn't match, nothing starts and the icon shows **ERR**.
