@@ -1,14 +1,25 @@
 {
     "permissions": ["https://github.com/*", "https://example.com/*", "bookmarks", "history", "topSites", "downloads", "sessions"],
     "page": {
-        "data:,console.log('[TUSM page 1] first ü %23hash', 'extension API:', typeof browser)": ["https://github.com/*"],
-        "http://127.0.0.1:8000/does-not-exist.js": ["https://github.com/*"],
-        "data:,console.log('[TUSM page 2] second 😀', 'scripts of the website so far:', document.scripts.length)": ["https://github.com/*"],
-        "data:,console.log('[TUSM] must never run')": ["*.invalid-pattern.com"],
-        "data:,console.log('[TUSM] must never run, website is not in permissions')": ["https://example.org/*"]
+        "https://github.com/*": [
+            "data:,console.log('[TUSM page 1] first ü %23hash', 'extension API:', typeof browser)",
+            "http://127.0.0.1:8000/does-not-exist.js",
+            "data:,console.log('[TUSM page 2] second 😀', 'scripts of the website so far:', document.scripts.length)"
+        ],
+        "*.invalid-pattern.com": [
+            "data:,console.log('[TUSM] must never run')"
+        ],
+        "https://example.org/*": [
+            "data:,console.log('[TUSM] must never run, website is not in permissions')"
+        ]
     },
     "content": {
-        "data:,console.log('[TUSM content] extension API:', typeof browser)": ["https://github.com/*", "https://example.com/*"]
+        "https://github.com/*": [
+            "data:,console.log('[TUSM content] extension API:', typeof browser)"
+        ],
+        "https://example.com/*": [
+            "data:,console.log('[TUSM content] extension API:', typeof browser)"
+        ]
     },
     "background": [
         "data:,console.log('[TUSM background] runs without permissions')",

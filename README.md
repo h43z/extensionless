@@ -23,11 +23,17 @@ are effectively extensions, without having to build, sign and publish one.
 {
     "permissions": ["<all_urls>", "webRequest", "webRequestBlocking"],
     "page": {
-        "https://example.com/my-userscript.js": ["https://google.com/"],
-        "data:,console.log('injected into all websites')": ["<all_urls>"]
+        "https://google.com/": [
+            "https://example.com/my-userscript.js"
+        ],
+        "<all_urls>": [
+            "data:,console.log('injected into all websites')"
+        ]
     },
     "content": {
-        "data:,console.log('I can use', browser.storage)": ["https://example.com/*", "https://example.org/*"]
+        "https://example.com/*": [
+            "data:,console.log('I can use', browser.storage)"
+        ]
     },
     "background": [
         "data:,console.log(browser)",
@@ -52,22 +58,23 @@ run in:
 
 ### page and content
 
-Each entry is a user script and a list of the websites it runs on, written as
+Each entry is a website and a list of the user scripts that run on it. Websites
+are written as
 [match patterns](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Match_patterns).
 
 - `https://google.com/` matches exactly https://google.com/
 - `*://*.google.com/*` matches all pages of google.com and its subdomains
 - `<all_urls>` matches all websites
 
-This list only says **where the script runs**. extensionless also needs access to
-these websites, so they have to be covered by `permissions` too. Otherwise the
-script doesn't run and there is an error in the console.
+This only says **where the scripts run**. extensionless also needs access to these
+websites, so they have to be covered by `permissions` too. Otherwise the scripts
+don't run and there is an error in the console.
 
-| `permissions` | script in `content` | Result |
+| `permissions` | website in `content` | Result |
 |---|---|---|
-| `["<all_urls>"]` | `["https://github.com/*"]` | access to all websites, runs on GitHub |
-| `["https://github.com/*"]` | `["https://github.com/*"]` | access to GitHub, runs on GitHub |
-| `[]` | `["https://github.com/*"]` | does not run |
+| `["<all_urls>"]` | `"https://github.com/*"` | access to all websites, runs on GitHub |
+| `["https://github.com/*"]` | `"https://github.com/*"` | access to GitHub, runs on GitHub |
+| `[]` | `"https://github.com/*"` | does not run |
 
 Scripts run before any script of the website. They are not injected into iframes.
 
@@ -106,7 +113,7 @@ unless you granted access to it. GitHub raw URLs and gists do.
 The configuration URL can also be a data URL:
 
 ```
-data:,{"permissions":["<all_urls>"],"page":{"data:,console.log('extensionless script injected into all sites!')":["<all_urls>"]}}
+data:,{"permissions":["<all_urls>"],"page":{"<all_urls>":["data:,console.log('extensionless script injected into all sites!')"]}}
 ```
 
 ## Security

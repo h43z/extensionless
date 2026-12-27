@@ -25,7 +25,7 @@ async function loadConfig(){
 
   if(!configUrl){
     // A harmless example, visible as a template in the preferences
-    configUrl = `data:,{"permissions":["https://example.com/*"],"page":{"data:,console.log('extensionless works!')":["https://example.com/*"]}}`
+    configUrl = `data:,{"permissions":["https://example.com/*"],"page":{"https://example.com/*":["data:,console.log('extensionless works!')"]}}`
     await browser.storage.local.set({configUrl})
   }
 
@@ -44,16 +44,20 @@ function toPermissions(list){
 }
 
 async function startScripts({page = {}, content = {}, background = []}){
-  for(const [url, matches] of Object.entries(page)){
-    const code = await fetchScript(url)
-    if(code) await registerScript(url, code, matches, 'MAIN')
+  for(const [website, urls] of Object.entries(page)){
+    for(const url of urls){
+      const code = await fetchScript(url)
+      if(code) await registerScript(url, code, website, 'MAIN')
+    }
   }
 
-  for(const [url, matches] of Object.entries(content)){
-    const code = await fetchScript(url)
-    // All content scripts of a page share one scope, the function keeps their
-    // variables apart
-    if(code) await registerScript(url, `(() => {\n${code}\n})()`, matches, 'ISOLATED')
+  for(const [website, urls] of Object.entries(content)){
+    for(const url of urls){
+      const code = await fetchScript(url)
+      // All content scripts of a page share one scope, the function keeps their
+      // variables apart
+      if(code) await registerScript(url, `(() => {\n${code}\n})()`, website, 'ISOLATED')
+    }
   }
 
   for(const url of background){
@@ -64,17 +68,17 @@ async function startScripts({page = {}, content = {}, background = []}){
 
 // Firefox runs registered user scripts itself, before any script of the website.
 // Scripts in the MAIN world are not blocked by the Content Security Policy.
-async function registerScript(url, code, matches, world){
+async function registerScript(url, code, website, world){
   try{
     await browser.contentScripts.register({
-      matches,
+      matches: [website],
       js: [{code}],
       runAt: 'document_start',
       world
     })
   }catch(error){
     // For example a website that is missing in the permissions
-    console.error(`Could not register ${url} for ${matches}`, error)
+    console.error(`Could not register ${url} for ${website}`, error)
   }
 }
 
