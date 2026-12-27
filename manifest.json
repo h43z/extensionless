@@ -2,7 +2,7 @@
   "description": "Use extension APIs without building an extension",
   "manifest_version": 2,
   "name": "extensionless",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "background": {
     "scripts": ["background-script.js"]
   },
