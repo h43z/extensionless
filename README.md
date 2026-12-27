@@ -116,6 +116,28 @@ The configuration URL can also be a data URL:
 data:,{"permissions":["<all_urls>"],"page":{"<all_urls>":["data:,console.log('extensionless script injected into all sites!')"]}}
 ```
 
+### Pinning with a hash
+
+Optionally, add the SHA-256 hash of the file to the end of a URL. If the file
+changes, it is not loaded anymore. This works with any host, for script URLs and
+for the configuration URL.
+
+```
+https://example.com/my-userscript.js#sha256-<hash>
+https://example.com/my-config.json#sha256-<hash>
+```
+
+A hash on a script is part of your configuration. Someone who can change the
+script and the configuration can simply update the hash too. To prevent that, add
+a hash to the configuration URL in the preferences as well.
+
+- If a script doesn't match, it is skipped and there is an error in the console.
+  If the configuration doesn't match, nothing starts and the icon shows **ERR**.
+- Wanted updates are blocked too, until you update the hash.
+- It doesn't help against a script that was already bad when you added it, or that
+  loads more code itself. `content` and `background` scripts can also change the
+  configuration URL, including its hash.
+
 ## Security
 
 **You have to trust every script you add.** To Firefox they are all one
@@ -147,8 +169,8 @@ enough.
     passwords or other secrets.
 - **Scripts can change at any time.** They are fetched again on every start, so
   whoever controls a script URL or the configuration URL controls what runs in
-  your browser. Host the scripts yourself or use URLs that can't change, like a
-  GitHub raw URL with a commit hash.
+  your browser. [Pin them with a hash](#pinning-with-a-hash), host them yourself
+  or use URLs that can't change, like a GitHub raw URL with a commit hash.
 - **Permissions stay granted** when you remove them from the configuration.
   Revoke them in `about:addons` under the permissions of extensionless.
 

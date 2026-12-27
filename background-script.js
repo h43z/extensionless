@@ -82,8 +82,23 @@ async function registerScript(url, code, website, world){
   }
 }
 
+// A URL can end with the hash of the file, like #sha256-..., then fetch fails if
+// the file is a different one
 async function fetchText(url){
-  const response = await fetch(url)
+  const {hash} = new URL(url)
+  let integrity = ''
+
+  if(hash){
+    // A typo must not turn off the check
+    const hex = hash.match(/^#sha256-([0-9a-f]{64})$/i)?.[1]
+    if(!hex) throw new Error(`Invalid hash ${hash}, expected #sha256-...`)
+
+    // fetch wants the hash as base64
+    const bytes = hex.match(/../g).map(byte => parseInt(byte, 16))
+    integrity = `sha256-${btoa(String.fromCharCode(...bytes))}`
+  }
+
+  const response = await fetch(url, {integrity})
   if(!response.ok) throw new Error(`HTTP ${response.status} for ${url}`)
   return response.text()
 }
