@@ -116,6 +116,41 @@ The configuration URL can also be a data URL:
 data:,{"permissions":["<all_urls>"],"page":{"<all_urls>":["data:,console.log('extensionless script injected into all sites!')"]}}
 ```
 
+### Pinning with a hash
+
+Optionally, add the SHA-256 hash of the file to the end of a URL. If the file
+changes, it is not loaded anymore. This works with any host.
+
+```
+https://example.com/my-userscript.js#sha256-<hash>
+```
+
+Download the script and read it first, the hash only makes sure that it stays the
+same. Then get the hash of the downloaded file:
+
+```sh
+curl -fL https://example.com/my-userscript.js -o script.js
+sha256sum script.js
+```
+
+There are two ways to use it:
+
+| Hash on | Protects against | When something changes |
+|---|---|---|
+| scripts | a script being replaced, as long as the attacker can't change your configuration too | update the hash in the configuration |
+| the configuration URL and **all** scripts | any file being replaced, even if everything is on the same server | update the configuration, then its hash in the preferences |
+
+The second one works because the hash of the configuration is stored in your
+browser, and the configuration contains the hashes of the scripts. A script
+without a hash can still be replaced.
+
+- If a script doesn't match, it is skipped and there is an error in the console.
+  If the configuration doesn't match, nothing starts and the icon shows **ERR**.
+- Wanted updates are blocked too, until you update the hash.
+- It doesn't help against a script that was already bad when you added it, or that
+  loads more code itself. `content` and `background` scripts can also change the
+  configuration URL, including its hash.
+
 ## Security
 
 **You have to trust every script you add.** To Firefox they are all one
@@ -147,8 +182,8 @@ enough.
     passwords or other secrets.
 - **Scripts can change at any time.** They are fetched again on every start, so
   whoever controls a script URL or the configuration URL controls what runs in
-  your browser. Host the scripts yourself or use URLs that can't change, like a
-  GitHub raw URL with a commit hash.
+  your browser. [Pin them with a hash](#pinning-with-a-hash), host them yourself
+  or use URLs that can't change, like a GitHub raw URL with a commit hash.
 - **Permissions stay granted** when you remove them from the configuration.
   Revoke them in `about:addons` under the permissions of extensionless.
 
