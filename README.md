@@ -12,7 +12,8 @@ are effectively extensions, without having to build, sign and publish one.
 1. Install the extension from
    [addons.mozilla.org](https://addons.mozilla.org/en-US/firefox/addon/extensionless/).
 2. Host your configuration somewhere, for example on gist.github.com (use the
-   URL of the *raw* file).
+   URL of the *raw* file). Or
+   [use it without hosting](#configuration-without-hosting).
 3. Enter the URL of the configuration in the *preferences* of the extension.
 4. Disable and enable the extension to load the new configuration.
 5. Click the extensionless icon in the toolbar, or behind the puzzle piece, to
@@ -150,11 +151,18 @@ extensionless has to be allowed to download it. One of these is enough:
   `"https://example.com/*"` for `https://example.com/my-userscript.js`.
   `"<all_urls>"` covers every website.
 
-The configuration URL can also be a data URL:
+### Configuration without hosting
+
+You don't have to host the configuration. Instead of a URL like
+`https://example.com/my-config.json`, you can enter the whole configuration as a
+data URL in the *preferences* of the extension. Put `data:,` in front of the JSON:
 
 ```
 data:,{"permissions":["<all_urls>"],"page":{"<all_urls>":["data:,console.log('extensionless script injected into all sites!')"]}}
 ```
+
+Here too, write `#` as `%23` and `%` as `%25`. This includes the ones in your
+script URLs, so `#sha256-` becomes `%23sha256-`.
 
 ### Pinning with a hash
 
