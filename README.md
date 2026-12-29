@@ -9,7 +9,7 @@ or publish them.
 
 There is no editor and no script list. You write one JSON configuration that says
 which scripts run where, and which permissions they get. The extension itself is
-less than 150 lines of JavaScript, so you can read all of it.
+about 100 lines of JavaScript, so you can read all of it.
 
 ## Getting started
 
