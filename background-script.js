@@ -38,43 +38,49 @@ function toPermissions(list){
   }
 }
 
+// One after the other, because scripts run in the order they are registered
 async function startScripts({page = {}, content = {}, background = []}){
   for(const [website, urls] of Object.entries(page)){
-    for(const url of urls){
-      const code = await fetchScript(url)
-      if(code) await registerScript(url, code, website, 'MAIN')
-    }
+    for(const url of urls) await registerScript(url, website, 'MAIN').catch(skip(url))
   }
 
   for(const [website, urls] of Object.entries(content)){
-    for(const url of urls){
-      const code = await fetchScript(url)
-      // All content scripts of a page share one scope, the function keeps their
-      // variables apart
-      if(code) await registerScript(url, `(() => {\n${code}\n})()`, website, 'ISOLATED')
-    }
+    for(const url of urls) await registerScript(url, website, 'ISOLATED').catch(skip(url))
   }
 
-  for(const url of background){
-    const code = await fetchScript(url)
-    if(code) runBackgroundScript(code)
-  }
+  for(const url of background) await runBackgroundScript(url).catch(skip(url))
+}
+
+// A user script that can't be loaded or started does not stop the others
+function skip(url){
+  return error => console.error(`Skipped ${url}`, error)
 }
 
 // Firefox runs registered user scripts itself, before any script of the website.
 // Scripts in the MAIN world are not blocked by the Content Security Policy.
-async function registerScript(url, code, website, world){
-  try{
-    await browser.contentScripts.register({
-      matches: [website],
-      js: [{code}],
-      runAt: 'document_start',
-      world
-    })
-  }catch(error){
-    // For example a website that is missing in the permissions
-    console.error(`Could not register ${url} for ${website}`, error)
-  }
+async function registerScript(url, website, world){
+  let code = await fetchText(url)
+
+  // All content scripts of a page share one scope, the function keeps their
+  // variables apart
+  if(world === 'ISOLATED') code = `(() => {\n${code}\n})()`
+
+  // Fails for example if the website is missing in the permissions
+  await browser.contentScripts.register({
+    matches: [website],
+    js: [{code}],
+    runAt: 'document_start',
+    world
+  })
+}
+
+async function runBackgroundScript(url){
+  // Like eval, but the user script can use await
+  const AsyncFunction = (async () => {}).constructor
+  const run = new AsyncFunction(await fetchText(url))
+
+  // Not awaited, a user script may run forever
+  run().catch(error => console.error(`Error in ${url}`, error))
 }
 
 // A URL can end with the hash of the file, like #sha256-..., then fetch fails if
@@ -96,26 +102,6 @@ async function fetchText(url){
   const response = await fetch(url, {integrity})
   if(!response.ok) throw new Error(`HTTP ${response.status} for ${url}`)
   return response.text()
-}
-
-// A user script that fails to load is skipped and does not stop the others
-function fetchScript(url){
-  return fetchText(url).catch(error => {
-    console.error(`Could not load ${url}`, error)
-  })
-}
-
-function runBackgroundScript(script){
-  try{
-    eval(`
-      (async () => {
-        ${script}
-      })().catch(error => console.error('Background user script error', error))
-    `)
-  }catch(error){
-    // A syntax error, thrown before the user script even starts
-    console.error('Background user script error', error)
-  }
 }
 
 function setBadge(text){

@@ -239,7 +239,7 @@ it.
   not be loaded or registered. If the icon shows **ERR**, nothing was started, for
   example because of a misspelled permission. The output of `page` and
   `content` scripts is in the console of the website.
-- **Why Manifest V2:** Background scripts are fetched from a URL and run with
-  `eval`. Manifest V3 forbids that, and its replacement for user scripts, the
+- **Why Manifest V2:** Background scripts are fetched from a URL and run as code,
+  like with `eval`. Manifest V3 forbids that, and its replacement for user scripts, the
   `userScripts` API, gives them no access to the extension APIs. With V3, the
   `background` section would have to go, and scripts could only run on websites.
