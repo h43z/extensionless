@@ -1,11 +1,15 @@
 # extensionless
 
-A tiny firefox extension to manage user scripts. Tiny as in less than 150 lines
-of code, so you can read all of it.
+Use the extension APIs of Firefox without building an extension.
 
-It runs your JavaScript on the websites you choose, or in the background with
-direct access to the extension APIs. This means you can create user scripts that
-are effectively extensions, without having to build, sign and publish one.
+extensionless is a tiny Firefox extension that runs your own JavaScript, on the
+websites you choose or in the background with direct access to the extension
+APIs. Your scripts are effectively extensions, but you don't have to build, sign
+or publish them.
+
+There is no editor and no script list. You write one JSON configuration that says
+which scripts run where, and which permissions they get. The extension itself is
+less than 150 lines of JavaScript, so you can read all of it.
 
 ## Getting started
 
