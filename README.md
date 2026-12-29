@@ -19,28 +19,48 @@ are effectively extensions, without having to build, sign and publish one.
 
 ## Configuration
 
+### Example configuration
+
 ```json
 {
-    "permissions": ["<all_urls>", "webRequest", "webRequestBlocking"],
+    "permissions": ["<all_urls>", "sessions"],
     "page": {
-        "https://google.com/": [
-            "https://example.com/my-userscript.js"
-        ],
-        "<all_urls>": [
-            "data:,console.log('injected into all websites')"
+        "https://passwords.company.com/*": [
+            "data:,(() => { const w = navigator.clipboard.writeText.bind(navigator.clipboard); navigator.clipboard.writeText = async t => w('@remove@' + t) })()"
         ]
     },
     "content": {
-        "https://example.com/*": [
-            "data:,console.log('I can use', browser.storage)"
+        "<all_urls>": [
+            "https://e.43z.one/3mybcbr/r#sha256-630f81f74e964b7aa5a6111bd7c95fb02c6cd935c9a0988965ebd50760773348"
         ]
     },
     "background": [
-        "data:,console.log(browser)",
-        "https://example.com/my-background-userscript.js"
+        "data:,browser.runtime.onMessage.addListener(({to, cmd}, {tab}) => { if(to === 'jk' && cmd === 'close') browser.tabs.remove(tab.id) })",
+        "https://e.43z.one/p19hy4y/r"
     ]
 }
 ```
+
+With this example, `j` and `k` scroll any website, `w` closes the tab and `t`
+reopens the last closed one. On `passwords.company.com`, everything the website
+copies to the clipboard with `navigator.clipboard.writeText` gets the prefix
+`@remove@`.
+
+- The `page` script replaces a function of the website, which only works from
+  inside the website itself. It is short enough to be a [data URL](#script-urls),
+  so it is part of the configuration.
+- The `content` script listens for the keys and scrolls. It is
+  [hosted](https://e.43z.one/3mybcbr/r) and [pinned with a hash](#pinning-with-a-hash),
+  so it is not loaded anymore if someone changes it. It needs `<all_urls>` to run
+  on every website.
+- Content scripts can't access tabs, so it sends a message to the `background`
+  scripts. The first one closes the tab. It is a data URL too and needs no
+  permission.
+- The second one restores a tab and needs `sessions`. It is
+  [hosted](https://e.43z.one/p19hy4y/r) too, but without a hash. Changes are loaded at
+  the next start, so you have to trust whoever can edit it.
+
+### Sections
 
 - `permissions` is everything you grant to extensionless. It is one list for all
   scripts, because Firefox can't grant something to a single script.
