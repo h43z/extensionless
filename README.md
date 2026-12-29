@@ -27,6 +27,9 @@ are effectively extensions, without having to build, sign and publish one.
     "page": {
         "https://passwords.company.com/*": [
             "data:,(() => { const w = navigator.clipboard.writeText.bind(navigator.clipboard); navigator.clipboard.writeText = async t => w('@remove@' + t) })()"
+        ],
+        "<all_urls>": [
+            "https://raw.githubusercontent.com/h43z/audiocontextsuspender/5ce8a46995fba31b52ba4900e3b567836cc33942/content-script.js"
         ]
     },
     "content": {
@@ -44,11 +47,13 @@ are effectively extensions, without having to build, sign and publish one.
 With this example, `j` and `k` scroll any website, `w` closes the tab and `t`
 reopens the last closed one. On `passwords.company.com`, everything the website
 copies to the clipboard with `navigator.clipboard.writeText` gets the prefix
-`@remove@`.
+`@remove@`. The audio of websites that aren't playing anything is
+[suspended](https://github.com/h43z/audiocontextsuspender) to save power.
 
-- The `page` script replaces a function of the website, which only works from
-  inside the website itself. It is short enough to be a [data URL](#script-urls),
-  so it is part of the configuration.
+- The `page` scripts replace functions of the website, which only works from
+  inside the website itself. The first one is short enough to be a
+  [data URL](#script-urls), so it is part of the configuration. The second one is
+  a GitHub raw URL. The commit hash in it makes sure that the file can't change.
 - The `content` script listens for the keys and scrolls. It is
   [hosted](https://e.43z.one/3mybcbr/r) and [pinned with a hash](#pinning-with-a-hash),
   so it is not loaded anymore if someone changes it. It needs `<all_urls>` to run
