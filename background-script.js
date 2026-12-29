@@ -8,15 +8,10 @@ async function main(){
   console.log('Click the extension icon to grant', config.permissions)
   setBadge('!')
 
-  browser.browserAction.onClicked.addListener(async function grant(){
+  browser.browserAction.onClicked.addListener(async () => {
     // Has to be called before any other await, firefox only allows
     // it as a direct response to a user action
-    if(!await browser.permissions.request(permissions)) return
-
-    // Clicking twice must not start the scripts twice
-    if(!browser.browserAction.onClicked.hasListener(grant)) return
-    browser.browserAction.onClicked.removeListener(grant)
-    startScripts(config).then(() => setBadge(''), showError)
+    if(await browser.permissions.request(permissions)) browser.runtime.reload()
   })
 }
 
