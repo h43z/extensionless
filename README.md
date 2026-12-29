@@ -113,13 +113,15 @@ A list of user scripts. They run once, when the extension starts.
 them.** If you add `"history"` because one background script needs it, every other
 background script can read your history too.
 
-A list of
+The list can contain two kinds of permissions:
 
-- websites, as match patterns: for `page` and `content` scripts to run there, and
-  for `background` scripts to access them, for example with `webRequest`
-- [API permissions](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/permissions#api_permissions)
-  like `"bookmarks"`, if they are part of `optional_permissions` in the
-  [manifest.json](manifest.json)
+- **Websites**, like `"https://github.com/*"` or `"<all_urls>"`. Add every website
+  that your scripts run on or access. They are written as
+  [match patterns](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Match_patterns).
+- **Extension APIs**, like `"bookmarks"` or `"history"`. Add the
+  [API permissions](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/permissions#api_permissions)
+  that your `background` scripts need. Only those listed under
+  `optional_permissions` in the [manifest.json](manifest.json) are possible.
 
 If the icon shows a **!**, something in the list is not granted yet and no script
 runs. **Click the icon** to grant it and reload open websites afterwards. Firefox
