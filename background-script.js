@@ -64,6 +64,7 @@ async function registerScript(url, website, world){
     matches: [website],
     js: [{code}],
     runAt: 'document_start',
+    allFrames: true,
     world
   })
 }

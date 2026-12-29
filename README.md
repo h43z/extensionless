@@ -109,7 +109,9 @@ scripts don't run and there is an error in the console.
 | `["https://github.com/*"]` | `"https://github.com/*"` | access to GitHub, runs on GitHub |
 | `[]` | `"https://github.com/*"` | does not run |
 
-Scripts run before any script of the website. They are not injected into iframes.
+Scripts run before any script of the website. They also run in every iframe whose
+own address matches, so with `<all_urls>` in embedded videos and ads too. A script
+that should only run in the main page can check `if(window === top)`.
 
 ### background
 
