@@ -6,7 +6,7 @@ async function main(){
   if(await browser.permissions.contains(permissions)) return startScripts(config)
 
   console.log('Click the extension icon to grant', config.permissions)
-  setBadge('!')
+  browser.browserAction.setBadgeText({text: '!'})
 
   browser.browserAction.onClicked.addListener(async () => {
     // Has to be called before any other await, firefox only allows
@@ -98,14 +98,8 @@ async function fetchText(url){
   return response.text()
 }
 
-function setBadge(text){
-  browser.browserAction.setBadgeText({text})
-}
-
-// For example a config that can't be loaded or a misspelled permission
-function showError(error){
+main().catch(error => {
+  // For example a config that can't be loaded or a misspelled permission
   console.error('Could not start', error)
-  setBadge('ERR')
-}
-
-main().catch(showError)
+  browser.browserAction.setBadgeText({text: 'ERR'})
+})
