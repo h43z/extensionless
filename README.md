@@ -21,7 +21,7 @@ less than 150 lines of JavaScript, so you can read all of it.
 3. Enter the URL of the configuration in the *preferences* of the extension.
 4. Disable and enable the extension to load the new configuration.
 5. Click the extensionless icon in the toolbar, or behind the puzzle piece, to
-   [grant the permissions](#permissions) in your configuration.
+   [grant the permissions](#host_permissions-and-permissions) in your configuration.
 
 ## Configuration
 
@@ -29,7 +29,8 @@ less than 150 lines of JavaScript, so you can read all of it.
 
 ```json
 {
-    "permissions": ["<all_urls>", "sessions"],
+    "host_permissions": ["<all_urls>"],
+    "permissions": ["sessions"],
     "page": {
         "https://passwords.company.com/*": [
             "data:,(() => { const w = navigator.clipboard.writeText.bind(navigator.clipboard); navigator.clipboard.writeText = async t => w('@remove@' + t) })()"
@@ -73,7 +74,8 @@ copies to the clipboard with `navigator.clipboard.writeText` gets the prefix
 
 ### Sections
 
-- `permissions` is everything you grant to extensionless. It is one list for all
+- `host_permissions` and `permissions` are everything you grant to extensionless:
+  the websites it can access and the extension APIs it can use. They apply to all
   scripts, because Firefox can't grant something to a single script.
 - `page`, `content` and `background` say which scripts run, and where. They never
   ask for a permission themselves.
@@ -98,10 +100,10 @@ are written as
 - `<all_urls>` matches all websites
 
 This only says **where the scripts run**. extensionless also needs access to these
-websites, so they have to be covered by `permissions` too. Otherwise the scripts
-don't run and there is an error in the console.
+websites, so they have to be covered by `host_permissions` too. Otherwise the
+scripts don't run and there is an error in the console.
 
-| `permissions` | website in `content` | Result |
+| `host_permissions` | website in `content` | Result |
 |---|---|---|
 | `["<all_urls>"]` | `"https://github.com/*"` | access to all websites, runs on GitHub |
 | `["https://github.com/*"]` | `"https://github.com/*"` | access to GitHub, runs on GitHub |
@@ -113,18 +115,18 @@ Scripts run before any script of the website. They are not injected into iframes
 
 A list of user scripts. They run once, when the extension starts.
 
-### permissions
+### host_permissions and permissions
 
 **Permissions are shared: what you grant for one script, you grant for all of
 them.** If you add `"history"` because one background script needs it, every other
 background script can read your history too.
 
-The list can contain two kinds of permissions:
-
-- **Websites**, like `"https://github.com/*"` or `"<all_urls>"`. Add every website
-  that your scripts run on or access. They are written as
+- `host_permissions` is a list of **websites**, like `"https://github.com/*"` or
+  `"<all_urls>"`. Add every website that your scripts run on or access. They are
+  written as
   [match patterns](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Match_patterns).
-- **Extension APIs**, like `"bookmarks"` or `"history"`. Add the
+- `permissions` is a list of **extension APIs**, like `"bookmarks"` or `"history"`.
+  Add the
   [API permissions](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/permissions#api_permissions)
   that your `background` scripts need. Only those listed under
   `optional_permissions` in the [manifest.json](manifest.json) are possible.
@@ -133,13 +135,13 @@ Firefox asks you before it grants them:
 
 1. Find the extensionless icon in the Firefox toolbar. By default it is hidden
    behind the puzzle piece (*Extensions*), but you can pin it to the toolbar.
-2. If the icon shows a **!**, something in the list is not granted yet and no
+2. If the icon shows a **!**, something in these lists is not granted yet and no
    script runs. Read [what granting it means](#security), then click the icon and
    allow it.
 3. Reload the websites that are already open.
 
 Firefox remembers this, so you only have to do it again when you add something to
-the list.
+the lists.
 
 ### Script URLs
 
@@ -151,7 +153,7 @@ GitHub raw URLs and gists work right away. If you host a script somewhere else,
 extensionless has to be allowed to download it. One of these is enough:
 
 - The server sends the header `Access-Control-Allow-Origin: *`.
-- The website of the script is in your `permissions`, for example
+- The website of the script is in your `host_permissions`, for example
   `"https://example.com/*"` for `https://example.com/my-userscript.js`.
   `"<all_urls>"` covers every website.
 
@@ -162,7 +164,7 @@ You don't have to host the configuration. Instead of a URL like
 data URL in the *preferences* of the extension. Put `data:,` in front of the JSON:
 
 ```
-data:,{"permissions":["<all_urls>"],"page":{"<all_urls>":["data:,console.log('extensionless script injected into all sites!')"]}}
+data:,{"host_permissions":["<all_urls>"],"page":{"<all_urls>":["data:,console.log('extensionless script injected into all sites!')"]}}
 ```
 
 Here too, write `#` as `%23` and `%` as `%25`. This includes the ones in your
@@ -208,9 +210,9 @@ enough.
   your login, even if the website isn't open.
 - **It covers the whole host.** A path like in `https://example.com/blog/*` limits
   where a script runs, but not what can be accessed.
-- **`background` scripts can use everything in `permissions`**, no matter which
+- **`background` scripts can use everything you granted**, no matter which
   script it is meant for. With `<all_urls>`, all of them have access to every
-  website. So keep the list as short as possible.
+  website. So keep both lists as short as possible.
 - **`content` scripts are not harmless either.** They see everything on the
   websites they run on, including what you type. They can also change the
   configuration URL, and with it load their own background scripts at the next

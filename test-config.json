@@ -1,5 +1,6 @@
 {
-    "permissions": ["https://github.com/*", "https://example.com/*", "bookmarks", "history", "topSites", "downloads", "sessions"],
+    "host_permissions": ["https://github.com/*", "https://example.com/*"],
+    "permissions": ["bookmarks", "history", "topSites", "downloads", "sessions"],
     "page": {
         "https://github.com/*": [
             "data:,console.log('[TUSM page 1] first ü %23hash', 'extension API:', typeof browser)",

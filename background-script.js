@@ -1,11 +1,14 @@
 async function main(){
   const config = await loadConfig()
-  const permissions = toPermissions(config.permissions ?? [])
+  const permissions = {
+    origins: config.host_permissions ?? [],
+    permissions: config.permissions ?? []
+  }
 
   // Permissions persist, so after the first grant this is true on every start
   if(await browser.permissions.contains(permissions)) return startScripts(config)
 
-  console.log('Click the extension icon to grant', config.permissions)
+  console.log('Click the extension icon to grant', permissions)
   browser.browserAction.setBadgeText({text: '!'})
 
   browser.browserAction.onClicked.addListener(async () => {
@@ -20,22 +23,13 @@ async function loadConfig(){
 
   if(!configUrl){
     // A harmless example, visible as a template in the preferences
-    configUrl = `data:,{"permissions":["https://example.com/*"],"page":{"https://example.com/*":["data:,console.log('extensionless works!')"]}}`
+    configUrl = `data:,{"host_permissions":["https://example.com/*"],"page":{"https://example.com/*":["data:,console.log('extensionless works!')"]}}`
     await browser.storage.local.set({configUrl})
   }
 
   const config = JSON.parse(await fetchText(configUrl))
   console.log(`Config fetched from ${configUrl}`, config)
   return config
-}
-
-// Firefox wants websites and API permissions separately
-function toPermissions(list){
-  const isWebsite = permission => /[:*<]/.test(permission)
-  return {
-    origins: list.filter(isWebsite),
-    permissions: list.filter(permission => !isWebsite(permission))
-  }
 }
 
 // One after the other, because scripts run in the order they are registered
