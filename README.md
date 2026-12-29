@@ -40,7 +40,7 @@ less than 150 lines of JavaScript, so you can read all of it.
     },
     "content": {
         "<all_urls>": [
-            "https://e.43z.one/3mybcbr/r#sha256-630f81f74e964b7aa5a6111bd7c95fb02c6cd935c9a0988965ebd50760773348"
+            "https://e.43z.one/3mybcbr/r#sha256-Yw+B906WS3qlphEb18lfsCxs2TXJoJiJZevVB2B3M0g="
         ]
     },
     "background": [
@@ -177,6 +177,13 @@ for the configuration URL.
 ```
 https://example.com/my-userscript.js#sha256-<hash>
 https://example.com/my-config.json#sha256-<hash>
+```
+
+The hash is written in base64, like in the `integrity` attribute of websites. You
+can create it with:
+
+```
+openssl dgst -sha256 -binary my-userscript.js | base64
 ```
 
 A hash on a script is part of your configuration. Someone who can change the

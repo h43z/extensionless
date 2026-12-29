@@ -87,19 +87,13 @@ async function runBackgroundScript(url){
 // the file is a different one
 async function fetchText(url){
   const {hash} = new URL(url)
-  let integrity = ''
 
-  if(hash){
-    // A typo must not turn off the check
-    const hex = hash.match(/^#sha256-([0-9a-f]{64})$/i)?.[1]
-    if(!hex) throw new Error(`Invalid hash ${hash}, expected #sha256-...`)
-
-    // fetch wants the hash as base64
-    const bytes = hex.match(/../g).map(byte => parseInt(byte, 16))
-    integrity = `sha256-${btoa(String.fromCharCode(...bytes))}`
+  // A typo must not turn off the check, fetch ignores hashes it can't read
+  if(hash && !/^#sha256-[A-Za-z0-9+/]{43}=$/.test(hash)){
+    throw new Error(`Invalid hash ${hash}, expected #sha256-...`)
   }
 
-  const response = await fetch(url, {integrity})
+  const response = await fetch(url, {integrity: hash.slice(1)})
   if(!response.ok) throw new Error(`HTTP ${response.status} for ${url}`)
   return response.text()
 }
