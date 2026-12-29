@@ -15,7 +15,8 @@ are effectively extensions, without having to build, sign and publish one.
    URL of the *raw* file).
 3. Enter the URL of the configuration in the *preferences* of the extension.
 4. Disable and enable the extension to load the new configuration.
-5. Click the extension icon to grant the permissions in your configuration.
+5. Click the extensionless icon in the toolbar, or behind the puzzle piece, to
+   [grant the permissions](#permissions) in your configuration.
 
 ## Configuration
 
@@ -123,10 +124,17 @@ The list can contain two kinds of permissions:
   that your `background` scripts need. Only those listed under
   `optional_permissions` in the [manifest.json](manifest.json) are possible.
 
-If the icon shows a **!**, something in the list is not granted yet and no script
-runs. **Click the icon** to grant it and reload open websites afterwards. Firefox
-remembers it, so you only have to do this again when you add something to the
-list. Read [what it means](#security) before you click.
+Firefox asks you before it grants them:
+
+1. Find the extensionless icon in the Firefox toolbar. By default it is hidden
+   behind the puzzle piece (*Extensions*), but you can pin it to the toolbar.
+2. If the icon shows a **!**, something in the list is not granted yet and no
+   script runs. Read [what granting it means](#security), then click the icon and
+   allow it.
+3. Reload the websites that are already open.
+
+Firefox remembers this, so you only have to do it again when you add something to
+the list.
 
 ### Script URLs
 
@@ -134,8 +142,13 @@ A user script can be hosted anywhere or be part of the configuration itself as a
 data URL like `data:,console.log('hello')`. In a data URL, write `#` as `%23` and
 `%` as `%25`.
 
-The server has to allow cross-origin requests (`Access-Control-Allow-Origin: *`),
-unless you granted access to it. GitHub raw URLs and gists do.
+GitHub raw URLs and gists work right away. If you host a script somewhere else,
+extensionless has to be allowed to download it. One of these is enough:
+
+- The server sends the header `Access-Control-Allow-Origin: *`.
+- The website of the script is in your `permissions`, for example
+  `"https://example.com/*"` for `https://example.com/my-userscript.js`.
+  `"<all_urls>"` covers every website.
 
 The configuration URL can also be a data URL:
 
