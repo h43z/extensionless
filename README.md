@@ -117,6 +117,30 @@ that should only run in the main page can check `if(window === top)`.
 
 A list of user scripts. They run once, when the extension starts.
 
+### Shortcuts
+
+extensionless declares five keyboard command slots in [manifest.json](manifest.json):
+`shortcut-1` through `shortcut-5`. They have no default keys. A `background`
+script can assign a key with `browser.commands.update()` and listen for it with
+`browser.commands.onCommand`. Users can also assign or change keys in
+`about:addons` under *Manage Extension Shortcuts*.
+
+```js
+browser.commands.update({
+  name: 'shortcut-1',
+  shortcut: 'Alt+Shift+1',
+  description: 'Close the active tab'
+})
+browser.commands.onCommand.addListener((cmd, tab) => {
+  if(cmd === 'shortcut-1') browser.tabs.remove(tab.id)
+})
+```
+
+Keys must be browser shortcut combinations like `Alt+Shift+1`, `Ctrl+Shift+Y`
+or `F1`; plain single keys like `j` are not supported. Assigning a key with
+`commands.update()` overwrites a key set by the user in Firefox. The number of
+slots is fixed; adding more needs an extension update.
+
 ### host_permissions and permissions
 
 **Permissions are shared: what you grant for one script, you grant for all of

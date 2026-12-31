@@ -11,6 +11,23 @@
     "page": "options.html"
   },
   "permissions": ["storage"],
+  "commands": {
+    "shortcut-1": {
+      "description": "User-defined shortcut 1"
+    },
+    "shortcut-2": {
+      "description": "User-defined shortcut 2"
+    },
+    "shortcut-3": {
+      "description": "User-defined shortcut 3"
+    },
+    "shortcut-4": {
+      "description": "User-defined shortcut 4"
+    },
+    "shortcut-5": {
+      "description": "User-defined shortcut 5"
+    }
+  },
   "optional_permissions": [
     "<all_urls>",
     "activeTab",
